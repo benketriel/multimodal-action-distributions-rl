@@ -672,7 +672,7 @@ class Agent:
                 torch.norm(z1 - z2, dim=1, keepdim=True))
             log_a = torch.log(((a1 - a2) ** 2).mean(1, keepdim=True) + self.min_vol)
             logprob = (ll1 + ll2) * 0.5 + (log_z - log_a)
-            # Use min of two different Q-value estimates
+            # Both target critics evaluate this same first action
             ci1 = torch.cat([next_obs, a1], dim=1)
             return logprob, ci1
 
@@ -891,10 +891,10 @@ EXPERIMENTS = {
         final_logprob=10.0, min_ent_alpha=0.0001),
     'NBP': dict(
         action_type='ind', variant='nbp-sac',
-        final_logprob=0, min_ent_alpha=0.0001),
+        noise_size=10, final_logprob=0, min_ent_alpha=0.0001),
     'IAS': dict(
         action_type='ias',
-        discount=DISCOUNT ** 0.5),  # adjusted for 2 sub-steps
+        discount=DISCOUNT ** 0.5),  # tuned for the IAS pseudo-action sequence
 }
 
 
